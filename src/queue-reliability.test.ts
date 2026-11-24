@@ -269,6 +269,21 @@ describe('JobQueue', () => {
       );
     });
 
+    test('job:dead fires when markJobFailed exhausts the retries', () => {
+      const dead = vi.fn();
+      const failed = vi.fn();
+      queue.on('job:dead', dead);
+      queue.on('job:failed', failed);
+      const id = queue.add('test:simple', { value: 'a' }, { maxRetries: 1 });
+      queue.pollAndClaim('test:simple');
+      queue.markJobFailed(id, 'gave up');
+      expect(dead).toHaveBeenCalledWith(
+        expect.objectContaining({ id, type: 'test:simple', retryCount: 1 }),
+        'gave up'
+      );
+      expect(failed).not.toHaveBeenCalled();
+    });
+
     test('on() returns unsubscribe fn', () => {
       const handler = vi.fn();
       const unsub = queue.on('job:done', handler);

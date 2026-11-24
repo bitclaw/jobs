@@ -540,6 +540,7 @@ export class JobQueue<
   /** Returns false (and changes nothing) if `claimId` no longer holds the job. */
   markJobFailed(id: number, error: string, claimId?: string): boolean {
     let failedJob: Job | null = null;
+    let deadJob: Job | null = null;
     let fenced = false;
     this.db
       .transaction(() => {
@@ -552,6 +553,9 @@ export class JobQueue<
         if (!row) return;
 
         if (row.retry_count + 1 >= row.max_retries) {
+          // Out of retries: dead-lettered like markJobDead, so it emits
+          // job:dead too. Captured before the row is deleted.
+          deadJob = { ...toJob(row), retryCount: row.retry_count + 1 };
           this.stmts.insertFailedJob.run({
             $originalJobId: row.id,
             $type: row.type,
@@ -633,6 +637,7 @@ export class JobQueue<
 
     if (fenced) return false;
     if (failedJob) this.emit('job:failed', failedJob, error);
+    if (deadJob) this.emit('job:dead', deadJob, error);
     return true;
   }
 
