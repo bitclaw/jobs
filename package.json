@@ -1,6 +1,7 @@
 {
   "name": "@bitclaw/jobs",
   "version": "2.3.1",
+  "license": "MIT",
   "description": "SQLite-backed background job queue using bun:sqlite",
   "files": [
     "dist",
