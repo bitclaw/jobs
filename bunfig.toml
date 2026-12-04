@@ -1,10 +1,10 @@
 [install]
-# Only install package versions published at least 7 days ago. No
+# Only install package versions published at least 3 days ago. No
 # excludes, not even our own packages: a version needed sooner goes in once
 # with `bun install --minimum-release-age=<seconds just under its age>`,
 # bunfig.toml unchanged. Policy: bitclaw/warpkit
 # docs/warpkit/patterns/dependency-release-age.md
-minimumReleaseAge = 604800
+minimumReleaseAge = 259200
 
 [test.env]
 NODE_ENV = "test"
