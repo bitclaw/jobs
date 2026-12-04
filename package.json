@@ -50,7 +50,7 @@
     }
   },
   "dependencies": {
-    "@bitclaw/sqlite": "1.5.2"
+    "@bitclaw/sqlite": "2.5.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
